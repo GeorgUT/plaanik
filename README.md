@@ -1,6 +1,6 @@
 # Plaanik
 
-Lihtne eestikeelne kohalik õppeplaneerija. Python 3.10+ ja tavaline HTML, CSS ning JavaScript. Väliseid teeke ega paigaldamist pole vaja.
+Lihtne eestikeelne õppeplaneerija. Python ja HTML, CSS ning JavaScript.
 
 ## Käivitamine
 
@@ -25,7 +25,7 @@ Andmed ja viimane graafik salvestatakse brauseri `localStorage`-isse. Teisel vee
 
 Python seab tegemata ülesanded järjekorda varaseima tähtaja, seejärel prioriteedi järgi. See täidab valitud nädala vabad ajavahemikud kuni 90-minutiliste õppeplokkidega ning jätab iga ploki järele 15-minutilise pausi. Ajakulu sisestatakse 15 minuti täpsusega. Tähtaeg tähendab tähtpäeva lõppu. Minevikku, pärast tähtaega ega väljapoole vaba aega plokke ei lisata. Tänane aeg tuleb kasutaja brauseri kohalikust kellast.
 
-Graafik koostatakse korraga ühele nädalale. Puuduv aeg ja möödunud tähtajad kuvatakse hoiatusena. Iga koostamine asendab eelmise graafiku. Kasutatud ahne algoritm on lihtne heuristika ega taga matemaatiliselt optimaalset jaotust. Masinõpet selles versioonis pole.
+Graafik koostatakse korraga ühele nädalale. Puuduv aeg ja möödunud tähtajad kuvatakse hoiatusena. Iga koostamine asendab eelmise graafiku. Kasutatud ahne algoritm on lihtne heuristika ega taga matemaatiliselt optimaalset jaotust.
 
 ## Failid
 
@@ -34,9 +34,3 @@ Graafik koostatakse korraga ühele nädalale. Puuduv aeg ja möödunud tähtajad
 - `static/style.css`: kasutajaliidese kujundus.
 - `static/app.js`: vormid, brauseri salvestus ja graafiku kuvamine.
 - `tests/test_schedule.py`: graafikukoostaja kontrolltestid.
-
-Testid:
-
-```sh
-python3 -m unittest discover -s tests -v
-```
