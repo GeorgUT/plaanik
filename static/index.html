@@ -25,15 +25,13 @@
           <button type="submit" class="secondary">Lisa õppeaine</button>
         </div>
       </form>
-      <form id="task-form">
-        <div class="fields">
-          <label>Õppeaine<select id="task-subject" name="subject" required></select></label>
-          <label class="wide">Ülesanne<input id="task-title" name="title" placeholder="Näiteks: lahenda harjutused 1–5" maxlength="120" required></label>
-          <label>Tähtaeg<input id="task-deadline" type="date" name="deadline" required></label>
-          <label>Ajakulu (tundi)<input type="number" name="hours" min="0.25" max="100" step="0.25" value="2" required></label>
-          <label>Prioriteet<select name="priority"><option value="high">Kõrge</option><option value="medium" selected>Keskmine</option><option value="low">Madal</option></select></label>
-          <button type="submit" id="add-task">Lisa ülesanne</button>
-        </div>
+      <form id="task-form" class="fields">
+        <label>Õppeaine<select id="task-subject" name="subject" required></select></label>
+        <label class="wide">Ülesanne<input id="task-title" name="title" placeholder="Näiteks: lahenda harjutused 1–5" maxlength="120" required></label>
+        <label>Tähtaeg<input id="task-deadline" type="date" name="deadline" required></label>
+        <label>Ajakulu (tundi)<input type="number" name="hours" min="0.25" max="100" step="0.25" value="2" required></label>
+        <label>Prioriteet<select name="priority"><option value="high">Kõrge</option><option value="medium" selected>Keskmine</option><option value="low">Madal</option></select></label>
+        <button type="submit" id="add-task">Lisa ülesanne</button>
       </form>
       <div class="table-scroll">
         <table>

@@ -24,31 +24,31 @@ table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13p
 th { color: #59645f; font-weight: bold; background: #f6f8f6; }
 th, td { padding: 11px 9px; border-bottom: 1px solid #e3e7e4; }
 td { overflow-wrap: anywhere; }
-td input[type="checkbox"] { width: 17px; min-height: 17px; height: 17px; accent-color: #2b6a4e; cursor: pointer; }
+input[type="checkbox"] { accent-color: #2b6a4e; }
+td input[type="checkbox"] { width: 17px; min-height: 17px; height: 17px; cursor: pointer; }
 tr.done td:not(:first-child):not(:last-child) { color: #717b75; text-decoration: line-through; }
-.delete { color: #a43832 !important; border: 0; background: transparent !important; padding: 4px; min-height: 30px; font-size: 13px; }
+button.delete { color: #a43832; border: 0; background: transparent; padding: 4px; min-height: 30px; font-size: 13px; }
 .delete:hover { text-decoration: underline; }
-.muted, footer { color: #657169; font-size: 13px; }
+.muted, footer, .empty, .rest, .session small { color: #657169; }
+.muted, footer, .rest { font-size: 13px; }
 p.muted { margin: -6px 0 16px; }
 #task-summary { margin: 12px 0 0; }
 .availability { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 20px; }
 .day-availability { padding: 10px; border: 1px solid #e0e5e1; border-radius: 3px; }
 .day-toggle { flex-direction: row; align-items: center; gap: 6px; margin-bottom: 10px; }
-.day-toggle input { width: 15px; height: 15px; min-height: 15px; accent-color: #2b6a4e; }
+.day-toggle input { width: 15px; height: 15px; min-height: 15px; }
 .day-availability label:not(.day-toggle) { font-size: 11px; font-weight: normal; margin-top: 6px; }
 .day-availability input[type="time"] { padding: 5px; font-size: 12px; }
 input:disabled { color: #89938c; background: #f5f6f5; }
 .schedule-controls { display: flex; align-items: end; gap: 12px; margin-bottom: 20px; }
-.empty { background: #f6f8f6; padding: 20px; color: #657169; font-size: 14px; }
+.empty { background: #f6f8f6; padding: 20px; font-size: 14px; }
 .schedule-day { border-top: 1px solid #e0e5e1; padding: 12px 0; }
 .schedule-day h3 { font-size: 14px; margin: 0 0 8px; }
 .session { display: flex; align-items: baseline; gap: 20px; padding: 7px 10px; margin-top: 5px; background: #f1f6f2; border-left: 3px solid #699a7c; font-size: 14px; }
 .session time { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.session small { color: #657169; }
-.rest { margin: 0; color: #657169; font-size: 13px; }
 .notice { padding: 12px 15px; margin-bottom: 16px; border: 1px solid #d2dfd4; background: #f0f6f1; font-size: 14px; }
 .notice.warning { background: #fff9ed; border-color: #e6d4ad; }
-.notice p { margin: 0; }
+.notice p, .rest { margin: 0; }
 .notice ul { margin: 8px 0 0; padding-left: 20px; }
 footer { margin: 20px 0; }
 #message { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 12px 20px; background: #253d30; color: white; border-radius: 4px; font-size: 14px; z-index: 2; }

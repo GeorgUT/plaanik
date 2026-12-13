@@ -5,12 +5,14 @@ Vajab ainult Python 3.10+ standardteeki.
 """
 import argparse
 import json
+from collections import deque
+from contextlib import suppress
 from datetime import date, datetime, timedelta
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+PRIORITIES = ('high', 'medium', 'low')
 
 
 def minutes(value):
@@ -22,81 +24,83 @@ def clock(value):
     return f'{value // 60:02d}:{value % 60:02d}'
 
 
-def make_schedule(data):
-    """Täida vaba aeg varaseima tähtaja, siis prioriteedi järgi, kuni 90 min kaupa.
-
-    Tegemist on läbipaistva heuristikaga, mitte matemaatilise optimaalsuse garantiiga.
-    Iga ploki järel jäetakse 15 min puhkuseks. Tähtpäev loetakse päeva lõpuni.
-    """
-    start = date.fromisoformat(data['week'])
-    today = date.fromisoformat(data['today'])
-    now_minute = minutes(data['time'])
-    availability = data['availability']
+def _available_slots(availability, week_start, today, now_minute):
     if not isinstance(availability, list) or len(availability) != 7:
         raise ValueError('Määra vaba aeg kõigile seitsmele nädalapäevale.')
-    slots = []
-    for i, entry in enumerate(availability):
+    next_quarter = (now_minute + 14) // 15 * 15
+    for offset, entry in enumerate(availability):
         if not entry.get('enabled'):
             continue
-        a, b = minutes(entry['start']), minutes(entry['end'])
-        if a >= b:
+        start, end = minutes(entry['start']), minutes(entry['end'])
+        if start >= end:
             raise ValueError('Vaba aja lõpp peab olema algusest hilisem.')
-        day = start + timedelta(days=i)
-        if day < today:
-            continue
+        day = week_start + timedelta(days=offset)
         if day == today:
-            a = max(a, ((now_minute + 14) // 15) * 15)
-        if a < b:
-            slots.append({'date': day.isoformat(), 'cursor': a, 'end': b})
+            start = max(start, next_quarter)
+        if day >= today and end - start >= 15:
+            yield day, start, end - (end - start) % 15
 
-    tasks = data['tasks']
+
+def _pending_tasks(tasks):
     if not isinstance(tasks, list) or len(tasks) > 500:
         raise ValueError('Ülesandeid võib olla kuni 500.')
-    pending = []
     for task in tasks:
         if task.get('done'):
             continue
         duration = float(task['hours']) * 60
-        if not duration.is_integer() or duration < 15 or duration > 6000 or duration % 15:
+        if not 15 <= duration <= 6000 or duration % 15:
             raise ValueError('Ajakulu peab olema 0,25–100 tundi, 15 minuti täpsusega.')
         deadline = date.fromisoformat(task['deadline'])
         priority = task['priority']
-        if priority not in ('high', 'medium', 'low'):
+        if priority not in PRIORITIES:
             raise ValueError('Tundmatu prioriteet.')
-        if not isinstance(task['id'], str) or not task['id']:
+        task_id = task['id']
+        if not isinstance(task_id, str) or not task_id:
             raise ValueError('Ülesande ID puudub.')
-        pending.append((deadline, {'high': 0, 'medium': 1, 'low': 2}[priority], task, int(duration)))
-    pending.sort(key=lambda item: (item[0], item[1], item[2]['id']))
+        yield deadline, PRIORITIES.index(priority), task_id, int(duration)
+
+
+def _schedule_task(slots, deadline, task_id, remaining, sessions):
+    while remaining and slots:
+        day, start, end = slots[0]
+        if day > deadline:
+            break
+        slots.popleft()
+        duration = min(90, remaining, end - start)
+        session_end = start + duration
+        sessions.append({'taskId': task_id, 'date': day.isoformat(),
+                         'start': clock(start), 'end': clock(session_end), 'minutes': duration})
+        remaining -= duration
+        next_start = session_end + 15
+        if end - next_start >= 15:
+            slots.appendleft((day, next_start, end))
+    return remaining
+
+
+def make_schedule(data):
+    """Jaga vaba aeg tähtaja ja prioriteedi järgi kuni 90 minuti kaupa."""
+    week_start = date.fromisoformat(data['week'])
+    today = date.fromisoformat(data['today'])
+    now_minute = minutes(data['time'])
+    slots = deque(_available_slots(data['availability'], week_start, today, now_minute))
+    tasks = sorted(_pending_tasks(data['tasks']), key=lambda task: task[:3])
     sessions, unscheduled = [], []
-    for deadline, _, task, remaining in pending:
-        for slot in slots:
-            if slot['date'] > deadline.isoformat():
-                break
-            while remaining and slot['end'] - slot['cursor'] >= 15:
-                duration = min(90, remaining, slot['end'] - slot['cursor'])
-                duration = duration // 15 * 15
-                sessions.append({'taskId': task['id'], 'date': slot['date'],
-                                 'start': clock(slot['cursor']),
-                                 'end': clock(slot['cursor'] + duration), 'minutes': duration})
-                slot['cursor'] += duration + 15
-                remaining -= duration
-            if not remaining:
-                break
+    for deadline, _, task_id, duration in tasks:
+        remaining = _schedule_task(slots, deadline, task_id, duration, sessions)
         if remaining:
-            unscheduled.append({'taskId': task['id'], 'minutes': remaining,
+            unscheduled.append({'taskId': task_id, 'minutes': remaining,
                                 'reason': 'overdue' if deadline < today else 'capacity'})
     return {'sessions': sessions, 'unscheduled': unscheduled}
 
 
 class Handler(SimpleHTTPRequestHandler):
     def send_head(self):
-        if self.path.split('?', 1)[0] in ('/simple', '/simple/', '/simple/index.html'):
-            self.send_response(302)
-            self.send_header('Location', '/')
-            self.send_header('Content-Length', '0')
-            self.end_headers()
-            return None
-        return super().send_head()
+        if self.path.split('?', 1)[0] not in ('/simple', '/simple/', '/simple/index.html'):
+            return super().send_head()
+        self.send_response(302)
+        self.send_header('Location', '/')
+        self.send_header('Content-Length', '0')
+        self.end_headers()
 
     def do_POST(self):
         if self.path != '/api/schedule':
@@ -104,7 +108,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         try:
             size = int(self.headers.get('Content-Length', '0'))
-            if size <= 0 or size > 1_000_000:
+            if not 0 < size <= 1_000_000:
                 raise ValueError('Päringu maht ei sobi.')
             result = make_schedule(json.loads(self.rfile.read(size)))
             self.respond(200, result)
@@ -124,9 +128,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Plaaniku kohalik veebiserver')
     parser.add_argument('--port', type=int, default=8000)
     args = parser.parse_args()
-    server = ThreadingHTTPServer(('127.0.0.1', args.port), partial(Handler, directory=str(ROOT / 'static')))
-    print(f'Plaanik töötab: http://127.0.0.1:{args.port} (sulgemiseks Ctrl+C)', flush=True)
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        server.server_close()
+    handler = partial(Handler, directory=Path(__file__).resolve().with_name('static'))
+    with ThreadingHTTPServer(('127.0.0.1', args.port), handler) as server:
+        print(f'Plaanik töötab: http://127.0.0.1:{args.port} (sulgemiseks Ctrl+C)', flush=True)
+        with suppress(KeyboardInterrupt):
+            server.serve_forever()
