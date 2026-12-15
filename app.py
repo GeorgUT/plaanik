@@ -50,8 +50,7 @@ def _available_slots(availability, week_start, today, now_minute):
         now_minute: Praegune kellaaeg minutites alates südaööst.
 
     Yields:
-        Kuupäeva, algusaja ja lõppajaga ajavahemikud.
-
+         Sobivad ajavahemikud kujul (kuupäev, algusaeg, lõppaeg).
     Raises:
         ValueError: Kui vaba aja andmed ei ole korrektsed.
     """
@@ -173,10 +172,10 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         """Töötleb veebilehelt saabunud POST-päringut.
 
-    Kontrollib päringu aadressi ja sisestatud andmeid,
-    koostab nende põhjal õppegraafiku ning saadab tulemuse
-    veebilehele JSON-vormingus.
-    """
+        Kontrollib päringu aadressi ja sisestatud andmeid,
+        koostab nende põhjal õppegraafiku ning saadab tulemuse
+        veebilehele JSON-vormingus.
+        """
         if self.path != '/api/schedule':
             self.send_error(404)
             return
@@ -192,10 +191,10 @@ class Handler(SimpleHTTPRequestHandler):
     def respond(self, status, value):
         """Saadab veebilehele HTTP-vastuse JSON-vormingus.
 
-    Args:
-        status: HTTP-vastuse staatuskood.
-        value: Andmed, mis teisendatakse JSON-vormingusse.
-    """
+        Args:
+            status: HTTP-vastuse staatuskood.
+            value: Andmed, mis teisendatakse JSON-vormingusse.
+        """
         body = json.dumps(value, ensure_ascii=False).encode()
         self.send_response(status)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
