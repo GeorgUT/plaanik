@@ -16,15 +16,45 @@ PRIORITIES = ('high', 'medium', 'low')
 
 
 def minutes(value):
+    """Teisendab kellaaja minutiteks alates südaööst.
+
+    Args:
+        value: Kellaeg kujul HH:MM.
+
+    Returns:
+        Kellaajale vastav minutite arv.
+    """
     parsed = datetime.strptime(value, '%H:%M')
     return parsed.hour * 60 + parsed.minute
 
 
 def clock(value):
+    """Teisendab minutite arvu kellaaja kujule HH:MM.
+
+    Args:
+        value: Minutite arv alates südaööst.
+
+    Returns:
+        Kellaeg kujul HH:MM.
+    """
     return f'{value // 60:02d}:{value % 60:02d}'
 
 
 def _available_slots(availability, week_start, today, now_minute):
+    """Leiab valitud nädalaks sobivad õppimiseks vabad ajavahemikud.
+
+    Args:
+        availability: Nädala päevade kaupa määratud vaba aja andmed.
+        week_start: Valitud nädala esmaspäev.
+        today: Tänane kuupäev.
+        now_minute: Praegune kellaaeg minutites alates südaööst.
+
+    Yields:
+        Kuupäeva, algusaja ja lõppajaga ajavahemikud.
+
+    Raises:
+        ValueError: Kui vaba aja andmed ei ole korrektsed.
+    """
     if not isinstance(availability, list) or len(availability) != 7:
         raise ValueError('Määra vaba aeg kõigile seitsmele nädalapäevale.')
     next_quarter = (now_minute + 14) // 15 * 15
@@ -42,6 +72,18 @@ def _available_slots(availability, week_start, today, now_minute):
 
 
 def _pending_tasks(tasks):
+    """Kontrollib ülesannete andmeid ja jätab alles tegemata ülesanded.
+
+    Args:
+        tasks: Ülesannete nimekiri koos nende andmetega.
+
+    Yields:
+        Ülesande tähtaja, prioriteedi järjekorranumbri,
+        ID ja kestus minutites.
+
+    Raises:
+        ValueError: Kui ülesannete andmed ei vasta nõuetele.
+    """
     if not isinstance(tasks, list) or len(tasks) > 500:
         raise ValueError('Ülesandeid võib olla kuni 500.')
     for task in tasks:
@@ -61,6 +103,18 @@ def _pending_tasks(tasks):
 
 
 def _schedule_task(slots, deadline, task_id, remaining, sessions):
+    """Paigutab ülesande õppimiseks sobivatesse ajavahemikesse.
+
+    Args:
+        slots: Vabade ajavahemike järjekord.
+        deadline: Ülesande tähtaeg.
+        task_id: Ülesande kordumatu tunnus.
+        remaining: Ülesande tegemiseks allesjäänud aeg minutites.
+        sessions: Nimekiri koostatud õppimissessioonidest.
+
+    Returns:
+        Ülesande tegemiseks allesjäänud minutite arv.
+    """
     while remaining and slots:
         day, start, end = slots[0]
         if day > deadline:
@@ -78,7 +132,15 @@ def _schedule_task(slots, deadline, task_id, remaining, sessions):
 
 
 def make_schedule(data):
-    """Jaga vaba aeg tähtaja ja prioriteedi järgi kuni 90 minuti kaupa."""
+    """Koostab ülesannete ja vaba aja põhjal nädala õppegraafiku.
+
+    Args:
+        data: Nädala, kuupäeva, kellaaja, ülesannete ja vaba aja andmed.
+
+    Returns:
+        Sõnastik planeeritud õppimissessioonide ja
+        planeerimata jäänud ülesannetega.
+    """
     week_start = date.fromisoformat(data['week'])
     today = date.fromisoformat(data['today'])
     now_minute = minutes(data['time'])
@@ -94,6 +156,12 @@ def make_schedule(data):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    """Käsitleb failipäringut ja suunab vajadusel kasutaja avalehele.
+
+    Kui päring on aadressile /simple, /simple/ või
+    /simple/index.html, suunatakse kasutaja avalehele.
+    Muudel juhtudel kasutatakse vanemklassi meetodit.
+    """
     def send_head(self):
         if self.path.split('?', 1)[0] not in ('/simple', '/simple/', '/simple/index.html'):
             return super().send_head()
@@ -103,6 +171,12 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
 
     def do_POST(self):
+        """Töötleb veebilehelt saabunud POST-päringut.
+
+    Kontrollib päringu aadressi ja sisestatud andmeid,
+    koostab nende põhjal õppegraafiku ning saadab tulemuse
+    veebilehele JSON-vormingus.
+    """
         if self.path != '/api/schedule':
             self.send_error(404)
             return
@@ -116,6 +190,12 @@ class Handler(SimpleHTTPRequestHandler):
             self.respond(400, {'error': str(error) or 'Kontrolli sisestatud andmeid.'})
 
     def respond(self, status, value):
+        """Saadab veebilehele HTTP-vastuse JSON-vormingus.
+
+    Args:
+        status: HTTP-vastuse staatuskood.
+        value: Andmed, mis teisendatakse JSON-vormingusse.
+    """
         body = json.dumps(value, ensure_ascii=False).encode()
         self.send_response(status)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
@@ -125,6 +205,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == '__main__':
+    # Käivitab Plaaniku kohaliku veebiserveri.
     parser = argparse.ArgumentParser(description='Plaaniku kohalik veebiserver')
     parser.add_argument('--port', type=int, default=8000)
     args = parser.parse_args()
