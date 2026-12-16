@@ -1,7 +1,6 @@
-"""Plaanik – kohalik õppeplaneerija.
+"""Plaanik õppeplaneerija.
 
 Autorid: Georg Henry Piller ja Laura Korberg.
-Vajab ainult Python 3.10+ standardteeki.
 """
 import argparse
 import json
@@ -107,7 +106,7 @@ def _schedule_task(slots, deadline, task_id, remaining, sessions):
     Args:
         slots: Vabade ajavahemike järjekord.
         deadline: Ülesande tähtaeg.
-        task_id: Ülesande kordumatu tunnus.
+        task_id: Ülesande tunnus.
         remaining: Ülesande tegemiseks allesjäänud aeg minutites.
         sessions: Nimekiri koostatud õppimissessioonidest.
 
