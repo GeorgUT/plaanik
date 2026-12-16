@@ -29,8 +29,8 @@ td input[type="checkbox"] { width: 17px; min-height: 17px; height: 17px; cursor:
 tr.done td:not(:first-child):not(:last-child) { color: #717b75; text-decoration: line-through; }
 button.delete { color: #a43832; border: 0; background: transparent; padding: 4px; min-height: 30px; font-size: 13px; }
 .delete:hover { text-decoration: underline; }
-.muted, footer, .empty, .rest, .session small { color: #657169; }
-.muted, footer, .rest { font-size: 13px; }
+.muted, .empty, .rest, .session small { color: #657169; }
+.muted, .rest { font-size: 13px; }
 p.muted { margin: -6px 0 16px; }
 #task-summary { margin: 12px 0 0; }
 .availability { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 20px; }
@@ -50,7 +50,6 @@ input:disabled { color: #89938c; background: #f5f6f5; }
 .notice.warning { background: #fff9ed; border-color: #e6d4ad; }
 .notice p, .rest { margin: 0; }
 .notice ul { margin: 8px 0 0; padding-left: 20px; }
-footer { margin: 20px 0; }
 #message { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 12px 20px; background: #253d30; color: white; border-radius: 4px; font-size: 14px; z-index: 2; }
 #message:empty { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
